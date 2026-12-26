@@ -39,7 +39,7 @@ It came out at 114 of 762, which is 14.96%.
 ## How
 
 - `look.py` downloads the program at a fixed commit and runs it on a processor instead of a graphics card. That needs 32-bit numbers in place of 16-bit ones and nothing else.
-- `--check` runs it on ImageNetV2 photos and compares its answers with the ones Weng published for the same files.
+- `look.py check` runs it on ImageNetV2 photos and compares its answers with the ones Weng published for the same files.
 - AlexNet, ResNet-18 and ResNet-50 come from torchvision.
 - Every model answers with one of 1,000 ImageNet classes. We take its highest class that belongs to one of the 16 things in the pictures, the same way for every model.
 - 80 of the 1,280 pictures have the shape and the skin of the same thing. They don't count for the comparison.
