@@ -6,11 +6,11 @@ look.py count FILE...
 """
 import argparse, collections, csv, gzip, hashlib, io, os, re, sys, tarfile, time, urllib.request
 
-PROGRAM = "https://raw.githubusercontent.com/Trinkle23897/beating-neural-nets/ccd0c01d42c0a8a834e90ec141e7f24fa915dc23/"
-WEIGHTS = "https://media.githubusercontent.com/media/Trinkle23897/beating-neural-nets/ccd0c01d42c0a8a834e90ec141e7f24fa915dc23/"
+PROGRAM = "https://raw.githubusercontent.com/Trinkle23897/beating-neural-nets/637675ab302b9c74a90518fcf62396720a11e8bc/"
+WEIGHTS = "https://media.githubusercontent.com/media/Trinkle23897/beating-neural-nets/637675ab302b9c74a90518fcf62396720a11e8bc/"
 SHA = "a4464d7572c30c4390dc0676ef354e207d60446f52ada644ebe590c4a21ff001"
 PICTURES = "https://github.com/rgeirhos/texture-vs-shape"
-COMMIT = "637675ab302b9c74a90518fcf62396720a11e8bc"
+COMMIT = "ccd0c01d42c0a8a834e90ec141e7f24fa915dc23"
 V2 = "https://huggingface.co/datasets/vaishaal/ImageNetV2/resolve/main/imagenetv2-matched-frequency.tar.gz"
 
 

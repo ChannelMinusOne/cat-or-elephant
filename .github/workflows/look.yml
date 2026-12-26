@@ -25,7 +25,7 @@ jobs:
       - name: The pictures of 2019
         run: |
           git init -q texture-vs-shape && cd texture-vs-shape
-          git fetch -q --depth 1 https://github.com/rgeirhos/texture-vs-shape 637675ab302b9c74a90518fcf62396720a11e8bc
+          git fetch -q --depth 1 https://github.com/rgeirhos/texture-vs-shape ccd0c01d42c0a8a834e90ec141e7f24fa915dc23
           git checkout -q FETCH_HEAD
           ls stimuli
       - name: Look
