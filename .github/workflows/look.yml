@@ -2,7 +2,8 @@ name: look
 on:
   workflow_dispatch:
     inputs:
-      first: {description: pictures per part, empty for all, default: ""}
+      first: {description: "pictures per part, empty for all", default: ""}
+      only: {description: "one job by name, empty for all", default: ""}
 permissions: {contents: read}
 jobs:
   look:
@@ -20,15 +21,23 @@ jobs:
           - {name: program 3, run: "pictures program out/program-3.csv --part 3/4"}
           - {name: neural nets, run: nets}
     steps:
+      - name: Skip what nobody asked for
+        id: ask
+        env: {ONLY: "${{ inputs.only }}", NAME: "${{ matrix.name }}"}
+        run: if [ -z "$ONLY" ] || [ "$ONLY" = "$NAME" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v5
-      - run: pip install -q torch torchvision numpy pillow --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+        if: steps.ask.outputs.go
+      - if: steps.ask.outputs.go
+        run: pip install -q torch torchvision numpy pillow --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: The pictures of 2019
+        if: steps.ask.outputs.go
         run: |
           git init -q texture-vs-shape && cd texture-vs-shape
           git fetch -q --depth 1 https://github.com/rgeirhos/texture-vs-shape ccd0c01d42c0a8a834e90ec141e7f24fa915dc23
           git checkout -q FETCH_HEAD
           ls stimuli
       - name: Look
+        if: steps.ask.outputs.go
         env: {RUN: "${{ matrix.run }}", FIRST: "${{ inputs.first }}"}
         run: |
           case "$FIRST" in ''|*[!0-9]*) F= ;; *) F="--first $FIRST" ;; esac
@@ -38,5 +47,5 @@ jobs:
           else python look.py $RUN $F; fi
           python look.py count out/*.csv
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.ask.outputs.go
         with: {name: "${{ matrix.name }}", path: out}

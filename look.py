@@ -112,16 +112,18 @@ def pictures(a):
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["model", "set", "picture", "shape", "skin", "says", "top5", "seconds"])
+        w.writerow(["model", "set", "picture", "shape", "skin", "says", "says_2019", "top5", "seconds"])
         for i, p in enumerate(files):
             t0 = time.time()
             s = scores(np.array(Image.open(p).convert("RGB")))
             best = {t: float(s[ix].max()) for t, ix in what.items()}
+            chance = s.softmax(0)                  # the 2019 way, for nets that give probabilities
+            mean = {t: float(chance[ix].mean()) for t, ix in what.items()}
             kind, name = p.split("/")[2], os.path.splitext(p.split("/")[-1])[0]
             m = re.match(r"([a-z]+)\d*-([a-z]+)\d*", name)
             shape = m.group(1) if m else re.match(r"[a-z]*", name).group(0)
             w.writerow([a.model, kind, name, shape, m.group(2) if m else "", max(best, key=best.get),
-                        " ".join(map(str, s.topk(5).indices.tolist())), round(time.time() - t0, 2)])
+                        "" if a.model == "program" else max(mean, key=mean.get), " ".join(map(str, s.topk(5).indices.tolist())), round(time.time() - t0, 2)])
             f.flush()
             if i < 3 or i % 50 == 0:
                 print(i, name, max(best, key=best.get), round(time.time() - t0, 2), "s", flush=True)
@@ -168,6 +170,9 @@ def count(a):
         c = collections.Counter("shape" if r["says"] == r["shape"] else "skin" if r["says"] == r["skin"] else "neither" for r in x)
         part = c["shape"] / max(1, c["shape"] + c["skin"])
         print(f"\n{model}: {len(x)} pictures, shape {c['shape']}, skin {c['skin']}, neither {c['neither']} -> shape {part:.1%} of the time")
+        if x and x[0].get("says_2019"):
+            c = collections.Counter("shape" if r["says_2019"] == r["shape"] else "skin" if r["says_2019"] == r["skin"] else "neither" for r in x)
+            print(f"  counted the 2019 way: shape {c['shape']}, skin {c['skin']}, neither {c['neither']} -> shape {c['shape'] / max(1, c['shape'] + c['skin']):.1%} of the time")
         for kind in ("filled-silhouettes", "edges"):
             y = [r for r in mine if r["set"] == kind]
             if y:
