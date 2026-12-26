@@ -30,6 +30,27 @@ Did we count right? With the counting method of the 2019 paper, which averages t
 
 Every answer is in `results/`. `python look.py count results/*.csv` counts them again.
 
+## At the museum
+
+We also took it to ten famous pictures and let it write the labels. It has to pick one of ImageNet's 1,000 things, and "painting" isn't one of them.
+
+![Six pictures on a museum wall with the program's titles: Cloak, Box turtle, Clog, Dam, Dining table, Golf ball](museum/museum.png)
+
+| picture | first answer | then |
+|---|---|---|
+| Mona Lisa | cloak | kimono, hoopskirt, tench, jean |
+| The Great Wave | clog | pitcher, vase, sandal, goblet |
+| Girl with a Pearl Earring | bonnet | bathing cap, bath towel, ice lolly, book jacket |
+| The Scream | dam | cowboy boot, radiator, milk can, mosquito net |
+| The Starry Night | box turtle | black swan, Border terrier, three-toed sloth, goose |
+| The Earth from Apollo 17 | golf ball | chambered nautilus, gong, leatherback turtle, alp |
+| Aldrin on the Moon | nail | snail, albatross, guenon, Indian cobra |
+| Dogs playing poker | dining table | steel drum, restaurant, caldron, slot |
+| American Gothic | military uniform | Windsor tie, suit, bearskin, abaya |
+| The Birth of Venus | tray | pitcher, Arabian camel, umbrella, limpkin |
+
+The six on the wall are the ones we liked best. The pictures come from Wikimedia Commons, 960 pixels wide; `museum/museum.py` fetches them and asks again.
+
 ## Our guess, written before the first run
 
 The program describes a photo by counting small patches and forgets most of where they were. So it should go by the skin more than AlexNet does: of all the pictures where it names either the shape or the skin, **it picks the shape less than 15% of the time**. In the 2019 paper people picked the shape 96% of the time, AlexNet 43% and ResNet-50 22%.
