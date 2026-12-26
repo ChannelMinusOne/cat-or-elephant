@@ -6,9 +6,35 @@ What does such a program look at? In 2019 Robert Geirhos and colleagues made 1,2
 
 We show the program the same pictures.
 
+![The cat with elephant skin and the five answers: hognose snake, wool, mop, partridge, Egyptian cat](picture.png)
+
+## What happened
+
+The most famous of the pictures is the cat above. The program's five answers, in order: hognose snake, wool, mop, partridge, Egyptian cat. ResNet-50 says African elephant.
+
+| 1,200 pictures | named the shape | named the skin | neither | went by the skin |
+|---|---|---|---|---|
+| Astra's program | 114 | 648 | 438 | **85%** |
+| ResNet-50 | 168 | 564 | 468 | 77% |
+| ResNet-18 | 187 | 575 | 438 | 75% |
+| AlexNet | 194 | 525 | 481 | 73% |
+| People (2019 paper) | | | | 4% |
+
+The last column leaves out the pictures where neither was named, as the paper does.
+
+A program without a neural net has the old weakness of neural nets, and has it worse. Its code suggests why. It cuts the photo into thousands of small patches, compares each one with 992 patterns and adds up the differences. A patch is described by 120 numbers, and only three of them say where it was and how big.
+
+Did we run it right? Weng published the program's answer for each photo in ImageNetV2. We took 150 of those photos, the first by checksum so that nobody picked them. The first answer was the published one 150 times out of 150.
+
+Did we count right? With the counting method of the 2019 paper, which averages the probabilities of all classes that belong to a thing, we get 22.2% shape for ResNet-50. The paper has 22.1%. The paper's AlexNet is another version and went by the shape more often than this one, 43% against 26%.
+
+Every answer is in `results/`. `python look.py count results/*.csv` counts them again.
+
 ## Our guess, written before the first run
 
 The program describes a photo by counting small patches and forgets most of where they were. So it should go by the skin more than AlexNet does: of all the pictures where it names either the shape or the skin, **it picks the shape less than 15% of the time**. In the 2019 paper people picked the shape 96% of the time, AlexNet 43% and ResNet-50 22%.
+
+It came out at 114 of 762, which is 14.96%.
 
 ## How
 
