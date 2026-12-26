@@ -1,0 +1,42 @@
+name: look
+on:
+  workflow_dispatch:
+    inputs:
+      first: {description: pictures per part, empty for all, default: ""}
+permissions: {contents: read}
+jobs:
+  look:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: check, run: "check out/check.csv --count 150"}
+          - {name: program 0, run: "pictures program out/program-0.csv --part 0/4"}
+          - {name: program 1, run: "pictures program out/program-1.csv --part 1/4"}
+          - {name: program 2, run: "pictures program out/program-2.csv --part 2/4"}
+          - {name: program 3, run: "pictures program out/program-3.csv --part 3/4"}
+          - {name: neural nets, run: nets}
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q torch torchvision numpy pillow --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: The pictures of 2019
+        run: |
+          git init -q texture-vs-shape && cd texture-vs-shape
+          git fetch -q --depth 1 https://github.com/rgeirhos/texture-vs-shape 637675ab302b9c74a90518fcf62396720a11e8bc
+          git checkout -q FETCH_HEAD
+          ls stimuli
+      - name: Look
+        env: {RUN: "${{ matrix.run }}", FIRST: "${{ inputs.first }}"}
+        run: |
+          case "$FIRST" in ''|*[!0-9]*) F= ;; *) F="--first $FIRST" ;; esac
+          if [ "$RUN" = nets ]; then
+            for m in alexnet resnet18 resnet50; do python look.py pictures $m out/$m.csv $F; done
+          elif [ "${RUN%% *}" = check ]; then python look.py $RUN
+          else python look.py $RUN $F; fi
+          python look.py count out/*.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.name }}", path: out}
